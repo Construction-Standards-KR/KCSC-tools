@@ -42,6 +42,8 @@ kcsc show KDS413030 --revision 2022-10-11 --section 4.4.3.1
 
 등록 후 `search_standards`, `list_revisions`, `get_standard`, `get_keywords`, `get_references`를 사용할 수 있습니다. 긴 본문은 `truncated: true`로 표시되므로 절을 지정해 다시 조회하세요.
 
+`kcsc show`와 `get_standard`는 아카이브의 판본 Markdown을 조회합니다. 본문에 반영된 LaTeX는 Markdown으로 전달하며, 화면에서 수식으로 표시되는지는 사용하는 뷰어나 MCP 클라이언트에 따라 달라집니다.
+
 `get_standard`는 HTML 표가 포함된 Markdown과 함께 응답 본문에 나온 그림·이미지 수식을 기본 4개까지 PNG로 첨부합니다. `image_limit`으로 한 번에 최대 8개를 요청할 수 있습니다. 이미지 입력을 지원하는 MCP 클라이언트와 모델에서 그림을 읽을 수 있습니다. 같은 절에서 그림을 더 보려면 응답의 `images.next_offset`을 다음 호출의 `image_offset`에 넣으세요. `image_limit=0`이면 텍스트만 반환합니다.
 
 ## 조회 범위와 개발
