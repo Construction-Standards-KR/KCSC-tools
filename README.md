@@ -4,10 +4,10 @@
 
 ## CLI
 
-Python 3.10 이상, Git, `pipx`가 필요합니다. 예시는 [공개 릴리스 v0.1.0](https://github.com/Construction-Standards-KR/KCSC-tools/releases/tag/v0.1.0)을 설치합니다.
+Python 3.10 이상이 필요합니다. [PyPI의 `kcsc-tools`](https://pypi.org/project/kcsc-tools/)를 `pip`로 설치합니다.
 
 ```sh
-pipx install 'git+https://github.com/Construction-Standards-KR/KCSC-tools.git@v0.1.0'
+python -m pip install kcsc-tools
 kcsc search "냉간성형강" --family KDS --archived-only
 kcsc show KDS413030 --revision 2022-10-11 --section 4.4.3.1
 ```
@@ -32,13 +32,15 @@ kcsc show KDS413030 --revision 2022-10-11 --section 4.4.3.1
   "mcpServers": {
     "kcsc": {
       "command": "uvx",
-      "args": ["--from", "kcsc-tools[mcp] @ git+https://github.com/Construction-Standards-KR/KCSC-tools.git@v0.1.0", "kcsc-mcp"]
+      "args": ["--from", "kcsc-tools[mcp]", "kcsc-mcp"]
     }
   }
 }
 ```
 
-등록 후 `search_standards`, `list_revisions`, `get_standard`, `get_keywords`, `get_references`를 사용할 수 있습니다. 긴 본문은 `truncated: true`로 표시되므로 절을 지정해 다시 조회하세요. 원격 MCP 주소나 PyPI 배포는 제공하지 않습니다.
+`pip`로 MCP 서버를 설치하려면 `python -m pip install 'kcsc-tools[mcp]'`를 실행한 뒤 MCP 클라이언트의 실행 명령에 `kcsc-mcp`를 지정합니다.
+
+등록 후 `search_standards`, `list_revisions`, `get_standard`, `get_keywords`, `get_references`를 사용할 수 있습니다. 긴 본문은 `truncated: true`로 표시되므로 절을 지정해 다시 조회하세요.
 
 ## 조회 범위와 개발
 
