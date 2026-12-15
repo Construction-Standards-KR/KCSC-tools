@@ -21,7 +21,9 @@ SECTION_NUMBER = r"(?:[A-Z](?:\.[0-9]+)*|[0-9]+(?:\.[0-9]+)*)"
 HEADING = re.compile(r"^(#{2,6})[ \t]+(.*)$")
 NUMBERED = re.compile(rf"^({SECTION_NUMBER})\.?(?=\s|$)")
 ASSET = re.compile(r'(<img\b[^>]*\bsrc=")\.\./\.\./\.\./assets/([0-9a-f]{64}\.[a-z]+)(")', re.I)
+IMAGE_NAME = r"[0-9a-f]{64}\.(?:gif|png)"
 MAX_BYTES = 32 * 1024 * 1024
+MAX_IMAGE_BYTES = 1024 * 1024
 
 
 class ArchiveError(Exception):
@@ -33,16 +35,17 @@ class Missing(ArchiveError):
 
 
 def fetch(path):
+    max_bytes = MAX_IMAGE_BYTES if path.startswith("assets/") else MAX_BYTES
     try:
         with urlopen(Request(RAW + path, headers={"User-Agent": "kcsc-tools/0.1"}), timeout=25) as handle:
-            value = handle.read(MAX_BYTES + 1)
+            value = handle.read(max_bytes + 1)
     except HTTPError as exc:
         if exc.code == 404:
             raise Missing(f"Archive path not found: {path}") from None
         raise ArchiveError(f"Public archive request failed (HTTP {exc.code}).") from None
     except (URLError, OSError):
         raise ArchiveError("Could not reach the public KCSC archive.") from None
-    if len(value) > MAX_BYTES:
+    if len(value) > max_bytes:
         raise ArchiveError("Archive file exceeds the client size limit.")
     return value
 
@@ -213,6 +216,14 @@ class Archive:
                                         payload["markdown"])
         return {"book": code, "revision": entry["key"], "archive_url": url,
                 "source_url": entry.get("source_url"), **payload}
+
+    def image(self, name):
+        if not re.fullmatch(IMAGE_NAME, name):
+            raise ArchiveError("Invalid archive image name.")
+        value = self._read(f"assets/{name}")
+        if sha256(value).hexdigest() != name.split(".", 1)[0]:
+            raise ArchiveError("Archive image checksum mismatch.")
+        return value
 
     def diff(self, book, older, newer):
         code, first = self._resolve(book, older)
